@@ -25,6 +25,7 @@ import android.util.Log;
 import org.lineageos.settings.battery.BypassChargingUtils;
 import org.lineageos.settings.ltpo.LtpoHelper;
 import org.lineageos.settings.otg.ForceOtgUtils;
+import org.lineageos.settings.power.PowerModes;
 import org.lineageos.settings.utils.SettingsEntries;
 
 public class BootCompletedReceiver extends BroadcastReceiver {
@@ -39,6 +40,7 @@ public class BootCompletedReceiver extends BroadcastReceiver {
         BypassChargingUtils.restoreBypassCharging(context);
         ForceOtgUtils.restoreForceOtg(context);
         LtpoHelper.restoreLtpo(context);
+        PowerModes.start(context);
         SettingsEntries.update(context);
     }
 }
