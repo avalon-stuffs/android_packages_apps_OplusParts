@@ -73,6 +73,27 @@
         </provider>
 
         <service
+            android:name=".battery.RapidChargingTileService"
+            android:label="@string/rapid_charging_title"
+            android:exported="true"
+            android:icon="@drawable/ic_rapid_charging_tile"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE"/>
+            </intent-filter>
+        </service>
+
+        <provider
+            android:name=".battery.RapidChargingEntriesProvider"
+            android:authorities="org.lineageos.settings.rapidcharging"
+            android:permission="android.permission.WRITE_SECURE_SETTINGS"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.android.settings.action.IA_SETTINGS" />
+            </intent-filter>
+        </provider>
+
+        <service
             android:name=".power.PerformanceModeTileService"
             android:label="@string/performance_mode_title"
             android:exported="true"

@@ -9,6 +9,9 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.pm.PackageManager
 import android.util.Log
+import org.lineageos.settings.battery.RapidCharging
+import org.lineageos.settings.battery.RapidChargingEntriesProvider
+import org.lineageos.settings.battery.RapidChargingTileService
 import org.lineageos.settings.pluskey.PlusKeySettingsActivity
 import org.lineageos.settings.power.PerformanceModeEntriesProvider
 import org.lineageos.settings.power.PerformanceModeTileService
@@ -34,6 +37,9 @@ object SettingsEntries {
         val performanceMode = PowerModes.isSupported()
         setEnabled(context, PerformanceModeEntriesProvider::class.java, performanceMode)
         setEnabled(context, PerformanceModeTileService::class.java, performanceMode)
+        val rapidCharging = RapidCharging.isSupported()
+        setEnabled(context, RapidChargingEntriesProvider::class.java, rapidCharging)
+        setEnabled(context, RapidChargingTileService::class.java, rapidCharging)
     }
 
     private fun setEnabled(context: Context, cls: Class<*>, enabled: Boolean) {
