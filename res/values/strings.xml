@@ -10,6 +10,11 @@
     <string name="bypass_charging_summary">Power the device directly while plugged in and avoid charging the battery. Enabling this will disable Lineage charging control.</string>
     <string name="bypass_charging_not_supported">Bypass charging is not supported on this device</string>
     <string name="bypass_charging_tile_title">Bypass Charging</string>
+
+    <!-- Smart rapid charging -->
+    <string name="rapid_charging_title">Smart rapid charging</string>
+    <string name="rapid_charging_summary">Allow higher thermal charging limits to charge faster. Generates more heat.</string>
+    <string name="rapid_charging_error">Couldn\'t change rapid charging</string>
     <string name="force_otg_tile_title">OTG</string>
     <string name="force_otg_summary">Forcefully enable OTG in case auto detection fails</string>
     <string name="force_otg_not_supported">Force OTG is not supported on this device</string>

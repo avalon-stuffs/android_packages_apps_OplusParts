@@ -23,6 +23,7 @@ import android.content.Intent;
 import android.util.Log;
 
 import org.lineageos.settings.battery.BypassChargingUtils;
+import org.lineageos.settings.battery.RapidCharging;
 import org.lineageos.settings.ltpo.LtpoHelper;
 import org.lineageos.settings.otg.ForceOtgUtils;
 import org.lineageos.settings.power.PowerModes;
@@ -38,6 +39,7 @@ public class BootCompletedReceiver extends BroadcastReceiver {
         if (DEBUG)
             Log.d(TAG, "Received boot completed intent");
         BypassChargingUtils.restoreBypassCharging(context);
+        RapidCharging.restore(context);
         ForceOtgUtils.restoreForceOtg(context);
         LtpoHelper.restoreLtpo(context);
         PowerModes.start(context);
