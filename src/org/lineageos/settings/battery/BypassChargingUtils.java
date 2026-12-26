@@ -18,6 +18,7 @@ public final class BypassChargingUtils {
     private static final String TAG = "BypassChargingUtils";
 
     private static final String KEY_BYPASS_CHARGING_ENABLED = "bypass_charging_enabled";
+    private static final String KEY_RESTORE_CHARGING_CONTROL = "restore_charging_control";
 
     private static final String BYPASS_CHARGING_NODE =
             "/sys/class/oplus_chg/battery/mmi_charging_enable";
@@ -67,16 +68,42 @@ public final class BypassChargingUtils {
             return false;
         }
 
-        if (enabled && !disableChargingControl(context)) {
-            return false;
+        if (enabled) {
+            final boolean alreadyEnabled = isBypassChargingEnabled(context);
+            final boolean wasChargingControlEnabled = isChargingControlEnabled(context);
+            if (!setChargingControlEnabled(context, false)) {
+                return false;
+            }
+
+            if (!writeBypassNode(true)) {
+                Log.w(TAG, "Failed to write bypass charging node: " + BYPASS_CHARGING_NODE);
+                if (wasChargingControlEnabled) {
+                    setChargingControlEnabled(context, true);
+                }
+                return false;
+            }
+
+            final SharedPreferences.Editor editor = getSharedPreferences(context).edit()
+                    .putBoolean(KEY_BYPASS_CHARGING_ENABLED, true);
+            if (!alreadyEnabled || wasChargingControlEnabled) {
+                editor.putBoolean(KEY_RESTORE_CHARGING_CONTROL, wasChargingControlEnabled);
+            }
+            editor.apply();
+            return true;
         }
 
-        if (!writeBypassNode(enabled)) {
+        if (!writeBypassNode(false)) {
             Log.w(TAG, "Failed to write bypass charging node: " + BYPASS_CHARGING_NODE);
             return false;
         }
 
-        getSharedPreferences(context).edit().putBoolean(KEY_BYPASS_CHARGING_ENABLED, enabled).apply();
+        final SharedPreferences prefs = getSharedPreferences(context);
+        final boolean shouldRestoreChargingControl =
+                prefs.getBoolean(KEY_RESTORE_CHARGING_CONTROL, false);
+        clearStoredBypassState(context);
+        if (shouldRestoreChargingControl) {
+            setChargingControlEnabled(context, true);
+        }
         return true;
     }
 
@@ -87,14 +114,14 @@ public final class BypassChargingUtils {
 
         final boolean chargingControlEnabled = isChargingControlEnabled(context);
         if (chargingControlEnabled) {
-            setStoredBypassEnabled(context, false);
+            clearStoredBypassState(context);
             writeBypassNode(false);
             return;
         }
 
         final boolean enabled = isBypassChargingEnabled(context);
         if (enabled) {
-            disableChargingControl(context);
+            setChargingControlEnabled(context, false);
         }
         writeBypassNode(enabled);
     }
@@ -108,13 +135,13 @@ public final class BypassChargingUtils {
         final boolean chargingControlEnabled = isChargingControlEnabled(context);
 
         if (bypassEnabled && chargingControlEnabled) {
-            setStoredBypassEnabled(context, false);
+            clearStoredBypassState(context);
             writeBypassNode(false);
             return;
         }
 
         if (bypassEnabled) {
-            disableChargingControl(context);
+            setChargingControlEnabled(context, false);
         }
     }
 
@@ -126,27 +153,30 @@ public final class BypassChargingUtils {
         return FileUtils.writeLine(BYPASS_CHARGING_NODE, enabled ? "0" : "1");
     }
 
-    private static boolean disableChargingControl(Context context) {
+    private static boolean setChargingControlEnabled(Context context, boolean enabled) {
         final HealthInterface healthInterface = HealthInterface.getInstance(context);
         if (!healthInterface.isChargingControlSupported()) {
             return false;
         }
 
-        if (!healthInterface.getEnabled()) {
+        if (healthInterface.getEnabled() == enabled) {
             return true;
         }
 
-        if (healthInterface.setEnabled(false)) {
+        if (healthInterface.setEnabled(enabled)) {
             return true;
         }
-        if (healthInterface.reset()) {
+        if (!enabled && healthInterface.reset()) {
             return !healthInterface.getEnabled() || healthInterface.setEnabled(false);
         }
         return false;
     }
 
-    private static void setStoredBypassEnabled(Context context, boolean enabled) {
-        getSharedPreferences(context).edit().putBoolean(KEY_BYPASS_CHARGING_ENABLED, enabled).apply();
+    private static void clearStoredBypassState(Context context) {
+        getSharedPreferences(context).edit()
+                .putBoolean(KEY_BYPASS_CHARGING_ENABLED, false)
+                .putBoolean(KEY_RESTORE_CHARGING_CONTROL, false)
+                .apply();
     }
 
     private static SharedPreferences getSharedPreferences(Context context) {
